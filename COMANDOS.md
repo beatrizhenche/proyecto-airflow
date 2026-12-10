@@ -23,3 +23,22 @@ y la comprobación del Deployment. No pegues contraseñas ni tokens.
 | Git | `git status` | Consultar el estado de los archivos | Archivos sin seguimiento |
 | Configuración | `cp .env.example .env` | Crear mi configuración local | Archivo .env creado |
 | Configuración | `git check-ignore -v .env` | Comprobar que Git ignora el archivo .env | Archivo excluido correctamente |
+| Git | `git remote -v` | Comprobar la conexión con GitHub | Repositorio remoto configurado correctamente |
+| Git | `git branch -M main` | Establecer el nombre de la rama principal | Rama main |
+| Git | `git push -u origin main` | Subir el proyecto a GitHub | Proyecto subido correctamente |
+| Git | `git status` | Comprobar el estado del repositorio | Rama actualizada y árbol de trabajo limpio |
+| Docker Compose | `docker compose config -q` | Validar la configuración | Código de salida 0, sin errores |
+| Docker Compose | `docker compose config --services` | Identificar los servicios | postgres y airflow |
+| Verificación de datos | `docker compose exec postgres psql -U airflow -d datos -c "SELECT COUNT(*) FROM productos;"` | Comprobar si se duplican los registros al volver a ejecutar el DAG | He vuelto a ejecutar el DAG y he comprobado que la tabla ha pasado de 3 a 6 registros, ya que se han insertado de nuevo los mismos productos. |
+| Docker Compose | `docker compose up -d` | Arrancar los servicios | Se han creado los contenedores, la red y el volumen de PostgreSQL. |
+| Docker Compose | `docker compose ps` | Comprobar el estado de los contenedores | He comprobado que ambos contenedores están en ejecución y que PostgreSQL aparece como healthy. |
+| Docker Compose | `docker compose logs --tail=30 airflow` | Revisar los logs de Airflow | He comprobado que Airflow se ha inicializado correctamente y ha creado las tablas de su base de metadatos. |
+| Airflow | Primera ejecución del DAG | Comprobar el funcionamiento de la ETL | Las tareas extraer y transformar se han ejecutado correctamente, pero cargar ha fallado. |
+| Diagnóstico | `docker compose exec airflow printenv ETL_DB_HOST` | Comprobar el host de conexión de la ETL | Me ha devuelto localhost. |
+| Solución | `docker compose up -d --force-recreate airflow` | Aplicar los cambios realizados en .env | Se ha recreado el contenedor de Airflow con la nueva configuración. |
+| Verificación | `docker compose exec airflow printenv ETL_DB_HOST` | Comprobar que se han aplicado los cambios | Me ha devuelto postgres. |
+| Airflow | Nueva ejecución del DAG | Comprobar que se ha solucionado el fallo | Las tres tareas se han ejecutado correctamente. |
+| PostgreSQL | `docker compose exec postgres psql -U airflow -d datos -c "SELECT id, nombre, precio_con_iva FROM productos ORDER BY id;"` | Comprobar los datos cargados | He comprobado que los nombres están en mayúsculas y que los precios incluyen el 21 % de IVA. |
+| Persistencia | `docker compose down` | Detener y eliminar los contenedores | Se han eliminado los contenedores y la red, pero se ha conservado el volumen. |
+| Persistencia | `docker compose up -d` | Volver a crear los contenedores | Se han creado de nuevo los contenedores utilizando el volumen que ya teníamos. |
+| Persistencia | `docker compose exec postgres psql -U airflow -d datos -c "SELECT COUNT(*) FROM productos;"` | Comprobar que se han conservado los datos | Me ha devuelto 6 registros, los mismos que tenía antes de eliminar los contenedores, sin necesidad de volver a ejecutar el DAG. |
