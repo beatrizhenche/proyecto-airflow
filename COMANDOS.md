@@ -44,3 +44,11 @@ y la comprobación del Deployment. No pegues contraseñas ni tokens.
 | Persistencia | `docker compose exec postgres psql -U airflow -d datos -c "SELECT COUNT(*) FROM productos;"` | Comprobar que se han conservado los datos | Me ha devuelto 6 registros, los mismos que tenía antes de eliminar los contenedores, sin necesidad de volver a ejecutar el DAG. |
 | Imagen Docker | `docker build -t airflow-etl:1.0 .` | Construir mi propia imagen de Airflow | He construido correctamente la imagen airflow-etl:1.0 utilizando el Dockerfile. |
 | Imagen Docker | `docker run --rm --entrypoint ls airflow-etl:1.0 /opt/airflow/dags/etl_productos.py /opt/airflow/data/productos.csv` | Comprobar que el DAG y el CSV están dentro de la imagen | He ejecutado el comando y me ha devuelto las rutas de los dos archivos, por lo que he comprobado que están dentro de la imagen sin necesidad de montar carpetas externas. |
+| Kubernetes | `minikube start --driver=docker` | Arrancar mi clúster local de Kubernetes | He arrancado Minikube utilizando Docker correctamente. |
+| Kubernetes | `minikube image load airflow-etl:1.0` | Cargar mi imagen Docker en Minikube | He cargado la imagen sin que me haya devuelto ningún error. |
+| Kubernetes | `kubectl --context=minikube apply -f k8s/airflow-deployment.yaml` | Crear el Deployment de Airflow | Se ha creado correctamente el Deployment airflow-etl. |
+| Kubernetes | `kubectl --context=minikube rollout status deployment/airflow-etl --timeout=180s` | Comprobar el despliegue | He comprobado que el despliegue ha terminado correctamente. |
+| Kubernetes | `kubectl --context=minikube get deployment airflow-etl` | Comprobar el estado de las réplicas | Me ha devuelto 1/1 en la columna READY, por lo que la réplica está preparada. |
+| Kubernetes | `kubectl --context=minikube port-forward deployment/airflow-etl 8083:8080` | Acceder a la interfaz de Airflow | He accedido desde localhost:8083 y he comprobado que aparece el DAG etl_productos sin llegar a ejecutarlo. |
+| Limpieza | `Ctrl+C` | Cerrar el port-forward | He cerrado la conexión temporal con Airflow. |
+| Limpieza | `kubectl --context=minikube delete -f k8s/airflow-deployment.yaml` | Eliminar el Deployment | He eliminado correctamente el Deployment de Airflow. |
